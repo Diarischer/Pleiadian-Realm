@@ -1,6 +1,12 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-onchain`](https://www.npmjs.com/package/create-onchain).
 
+## Play Live
 
+- **Production App:** https://pleiadian-realm-2026.vercel.app
+- **Network:** Base Mainnet (`8453`)
+- **Builder Code:** `bc_bbuar1y1`
+- **Duel Escrow (`DUEL_ESCROW`):** `0xadE1783aE62Fb6179E5826cf41eBD64125E1200F`
+- **AMGD Token (`AMGD_TOKEN`):** `0x27deB8da903B7018462786410B27Bb57CDf091fa`
 ## Getting Started
 
 First, install dependencies:
