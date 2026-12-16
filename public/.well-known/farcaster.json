@@ -1,0 +1,21 @@
+{
+  "accountAssociation": {
+    "header": "",
+    "payload": "",
+    "signature": ""
+  },
+  "miniapp": {
+    "version": "1",
+    "name": "Nebula Combat Arena",
+    "iconUrl": "https://YOUR_DOMAIN.com/assets/heroes/prime-sovereign.webp.webp",
+    "homeUrl": "https://YOUR_DOMAIN.com",
+    "imageUrl": "https://YOUR_DOMAIN.com/assets/bg/arena-bg.webp.webp",
+    "buttonTitle": "Enter Arena",
+    "splashImageUrl": "https://YOUR_DOMAIN.com/assets/heroes/prime-sovereign.webp.webp",
+    "splashBackgroundColor": "#070b19",
+    "subtitle": "Pleiadian Realm tactical card game on Base",
+    "description": "Command Pleiadian heroes against Orion forces with shields, stuns, armor break, and tactical abilities on Base.",
+    "primaryCategory": "games",
+    "tags": ["base", "tactical", "cards", "pleiadian", "amgd"]
+  }
+}
