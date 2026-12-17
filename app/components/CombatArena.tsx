@@ -354,13 +354,15 @@ function UnitCard({
   );
 }
 
-export default function CombatArena() {const [isDuelOpen, setIsDuelOpen] = useState<boolean>(false);
+export default function CombatArena() const [isDuelOpen, setIsDuelOpen] = useState<boolean>(false);
   const [selectedId, setSelectedId] = useState<string>(HEROES[0].id);
+  const [selectedHeroId, setSelectedHeroId] = useState<string>(HEROES[0].id);
   const [targetEnemyId, setTargetEnemyId] = useState<string>(ENEMIES[0].id);
   const [squadIds, setSquadIds] = useState<string[]>([
     'prime-sovereign',
     'galactic-guardian',
     'reality-weaver',
+
   ]);
 
   const [battle, setBattle] = useState<BattleState>(() => ({
@@ -396,19 +398,21 @@ export default function CombatArena() {const [isDuelOpen, setIsDuelOpen] = useSt
   const aliveEnemies = ENEMIES.filter((e) => (battle.hpMap[e.id] ?? 0) > 0);
 
   const currentTargetEnemy: Combatant =
-    aliveEnemies.find((e) => e.id === targetEnemyId) ??
+    ENEMIES.find((e) => e.id === targetEnemyId) ??
     aliveEnemies[0] ??
     ENEMIES[0];
 
+  const chosenHero: Combatant =
+    HEROES.find((h) => h.id === selectedHeroId) ?? aliveSquad[0] ?? HEROES[0];
+
   const activeHeroForAction =
-    selectedUnit.faction === 'pleiadian' &&
-    (battle.hpMap[selectedUnit.id] ?? 0) > 0
-      ? selectedUnit
-      : aliveSquad[0];
+    (battle.hpMap[chosenHero.id] ?? 0) > 0 ? chosenHero : aliveSquad[0];
 
   const handleCardClick = (unit: Combatant) => {
     setSelectedId(unit.id);
-    if (unit.faction === 'orion' && (battle.hpMap[unit.id] ?? 0) > 0) {
+    if (unit.faction === 'pleiadian') {
+      setSelectedHeroId(unit.id);
+    } else if (unit.faction === 'orion') {
       setTargetEnemyId(unit.id);
     }
   };
@@ -1254,29 +1258,8 @@ export default function CombatArena() {const [isDuelOpen, setIsDuelOpen] = useSt
       </div>
 <DuelModal
         isOpen={isDuelOpen}
-        hero={HEROES.find((h) => h.id === selectedId) ?? HEROES[0]}
-        enemy={{
-  id: 'orion-duel-rival',
-  name: 'Orion Cyber-Inquisitor',
-  faction: 'orion',
-  factionLabel: 'Orion',
-  unitClass: 'Aether High Priest',
-  hp: 920,
-  maxHp: 920,
-  atk: 265,
-  def: 165,
-  energyCost: 3,
-  image: '/assets/enemies/cyber-inquisitor.webp.webp',
-  activeAbility: {
-    name: 'Aether Storm',
-    description: 'Unleashes a disruptive cosmic surge against the rival.',
-    effect: 'orion_shroud',
-  },
-  passiveAbility: {
-    name: 'Void Resilience',
-    description: 'Hardens outer carapace against incoming strikes.',
-  },
-}}
+        hero={activeHeroForAction ?? chosenHero}
+        enemy={currentTargetEnemy}
         onClose={() => setIsDuelOpen(false)}
       />
     </div>
