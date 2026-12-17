@@ -373,127 +373,151 @@ export default function DuelModal({
     let nextP: FighterRuntime = { ...pState };
     let nextE: FighterRuntime = { ...eState };
     let nextEnergy = useSkill ? energy - hero.energyCost : energy;
+    const heroFirst = Math.random() < 0.5;
 
-    const pAtkMult =
-      (nextP.empowerTurns > 0 ? 1.25 : 1) * (nextP.weakenTurns > 0 ? 0.75 : 1);
-    const eDefEffective =
-      nextE.armorBreakTurns > 0 ? enemy.def * 0.6 : enemy.def;
+    const executeHeroMove = () => {
+      const pAtkMult =
+        (nextP.empowerTurns > 0 ? 1.25 : 1) *
+        (nextP.weakenTurns > 0 ? 0.75 : 1);
+      const eDefEffective =
+        nextE.armorBreakTurns > 0 ? enemy.def * 0.6 : enemy.def;
 
-    let heroMsg = '';
-    triggerFlash('hero');
+      let heroMsg = '';
+      triggerFlash('hero');
 
-    if (!useSkill) {
-      duelSound.playBasicStrike(false);
-      const dmg = computeDuelDamage(hero.atk * pAtkMult, eDefEffective, 1.05);
-      const absorbed = Math.min(nextE.shield, dmg);
-      nextE.shield -= absorbed;
-      const hpLoss = Math.max(0, dmg - absorbed);
-      nextE.hp = Math.max(0, nextE.hp - hpLoss);
-      nextP.score += dmg;
-
-      if (hpLoss > 0) duelSound.playHitImpact();
-      triggerAnim('hero', 'lunge-right');
-      triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP`);
-      heroMsg = `Basic strike hits ${enemy.name} for ${dmg} DMG (${hpLoss} HP lost${
-        absorbed > 0 ? `, ${absorbed} shielded` : ''
-      }).`;
-    } else {
-      const eff = hero.activeAbility.effect;
-      duelSound.playSkillCast(
-        eff === 'team_shield' ||
-          eff === 'stellar_barrier' ||
-          eff === 'temporal_rewind'
-      );
-
-      if (eff === 'team_shield' || eff === 'stellar_barrier') {
-        nextP.shield += 280;
-        const dmg = computeDuelDamage(hero.atk * pAtkMult, eDefEffective, 1.0);
-        const absorbed = Math.min(nextE.shield, dmg);
-        nextE.shield -= absorbed;
-        const hpLoss = Math.max(0, dmg - absorbed);
-        nextE.hp = Math.max(0, nextE.hp - hpLoss);
-        nextP.score += dmg + 120;
-
-        if (hpLoss > 0) duelSound.playHitImpact();
-        triggerAnim('hero', 'flash-buff', '+280 SHIELD');
-        triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP`);
-        heroMsg = `${hero.activeAbility.name} grants +280 Shield & deals ${dmg} DMG.`;
-      } else if (eff === 'reality_shift') {
-        const dmg = computeDuelDamage(hero.atk * pAtkMult, eDefEffective, 1.22);
-        const absorbed = Math.min(nextE.shield, dmg);
-        nextE.shield -= absorbed;
-        const hpLoss = Math.max(0, dmg - absorbed);
-        nextE.hp = Math.max(0, nextE.hp - hpLoss);
-        if (nextE.hp > 0) nextE.stunTurns = 1;
-        nextP.score += dmg + 140;
-
-        if (hpLoss > 0) duelSound.playHitImpact();
-        triggerAnim('hero', 'lunge-right', 'STUN');
-        triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP · STUNNED`);
-        heroMsg = `${hero.activeAbility.name} deals ${dmg} DMG & inflicts STUN.`;
-      } else if (eff === 'holographic_grid') {
-        const dmg = computeDuelDamage(hero.atk * pAtkMult, eDefEffective, 1.2);
-        const absorbed = Math.min(nextE.shield, dmg);
-        nextE.shield -= absorbed;
-        const hpLoss = Math.max(0, dmg - absorbed);
-        nextE.hp = Math.max(0, nextE.hp - hpLoss);
-        if (nextE.hp > 0) nextE.armorBreakTurns = 2;
-        nextP.score += dmg + 130;
-
-        if (hpLoss > 0) duelSound.playHitImpact();
-        triggerAnim('hero', 'lunge-right');
-        triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP · -40% DEF`);
-        heroMsg = `${hero.activeAbility.name} deals ${dmg} DMG & breaks armor (-40% DEF, 2r).`;
-      } else if (eff === 'temporal_rewind') {
-        const heal = Math.round(hero.atk * 1.35);
-        nextP.hp = Math.min(nextP.maxHp, nextP.hp + heal);
-        nextP.weakenTurns = 0;
-        nextP.armorBreakTurns = 0;
-        nextEnergy = Math.min(maxEnergy, nextEnergy + 1);
-        nextP.score += heal + 110;
-
-        triggerAnim('hero', 'flash-buff', `+${heal} HP · +1 EN`);
-        heroMsg = `${hero.activeAbility.name} restores +${heal} HP, cleanses & adds +1 EN.`;
-      } else {
-        const ignoreDef = eff === 'gravity_punch' ? 0.45 : 0;
-        const mult = eff === 'gravity_punch' ? 1.45 : 1.3;
+      if (!useSkill) {
+        duelSound.playBasicStrike(false);
         const dmg = computeDuelDamage(
           hero.atk * pAtkMult,
           eDefEffective,
-          mult,
-          ignoreDef
+          1.05
         );
-        if (eff === 'sovereign_light') {
-          nextP.hp = Math.min(nextP.maxHp, nextP.hp + Math.round(hero.atk * 0.4));
-          nextP.empowerTurns = 2;
-        }
         const absorbed = Math.min(nextE.shield, dmg);
         nextE.shield -= absorbed;
         const hpLoss = Math.max(0, dmg - absorbed);
         nextE.hp = Math.max(0, nextE.hp - hpLoss);
-        nextP.score += dmg + 120;
+        nextP.score += dmg;
 
         if (hpLoss > 0) duelSound.playHitImpact();
-        triggerAnim('hero', 'lunge-right', '+ATK');
+        triggerAnim('hero', 'lunge-right');
         triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP`);
-        heroMsg = `${hero.activeAbility.name} hits ${enemy.name} for ${dmg} DMG.`;
+        heroMsg = `Basic strike hits ${enemy.name} for ${dmg} DMG (${hpLoss} HP lost${
+          absorbed > 0 ? `, ${absorbed} shielded` : ''
+        }).`;
+      } else {
+        const eff = hero.activeAbility.effect;
+        duelSound.playSkillCast(
+          eff === 'team_shield' ||
+            eff === 'stellar_barrier' ||
+            eff === 'temporal_rewind'
+        );
+
+        if (eff === 'team_shield' || eff === 'stellar_barrier') {
+          nextP.shield += 280;
+          const dmg = computeDuelDamage(
+            hero.atk * pAtkMult,
+            eDefEffective,
+            1.0
+          );
+          const absorbed = Math.min(nextE.shield, dmg);
+          nextE.shield -= absorbed;
+          const hpLoss = Math.max(0, dmg - absorbed);
+          nextE.hp = Math.max(0, nextE.hp - hpLoss);
+          nextP.score += dmg + 120;
+
+          if (hpLoss > 0) duelSound.playHitImpact();
+          triggerAnim('hero', 'flash-buff', '+280 SHIELD');
+          triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP`);
+          heroMsg = `${hero.activeAbility.name} grants +280 Shield & deals ${dmg} DMG.`;
+        } else if (eff === 'reality_shift') {
+          const dmg = computeDuelDamage(
+            hero.atk * pAtkMult,
+            eDefEffective,
+            1.22
+          );
+          const absorbed = Math.min(nextE.shield, dmg);
+          nextE.shield -= absorbed;
+          const hpLoss = Math.max(0, dmg - absorbed);
+          nextE.hp = Math.max(0, nextE.hp - hpLoss);
+          if (nextE.hp > 0) nextE.stunTurns = 1;
+          nextP.score += dmg + 140;
+
+          if (hpLoss > 0) duelSound.playHitImpact();
+          triggerAnim('hero', 'lunge-right', 'STUN');
+          triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP · STUNNED`);
+          heroMsg = `${hero.activeAbility.name} deals ${dmg} DMG & inflicts STUN.`;
+        } else if (eff === 'holographic_grid') {
+          const dmg = computeDuelDamage(
+            hero.atk * pAtkMult,
+            eDefEffective,
+            1.2
+          );
+          const absorbed = Math.min(nextE.shield, dmg);
+          nextE.shield -= absorbed;
+          const hpLoss = Math.max(0, dmg - absorbed);
+          nextE.hp = Math.max(0, nextE.hp - hpLoss);
+          if (nextE.hp > 0) nextE.armorBreakTurns = 2;
+          nextP.score += dmg + 130;
+
+          if (hpLoss > 0) duelSound.playHitImpact();
+          triggerAnim('hero', 'lunge-right');
+          triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP · -40% DEF`);
+          heroMsg = `${hero.activeAbility.name} deals ${dmg} DMG & breaks armor (-40% DEF, 2r).`;
+        } else if (eff === 'temporal_rewind') {
+          const heal = Math.round(hero.atk * 1.35);
+          nextP.hp = Math.min(nextP.maxHp, nextP.hp + heal);
+          nextP.weakenTurns = 0;
+          nextP.armorBreakTurns = 0;
+          nextEnergy = Math.min(maxEnergy, nextEnergy + 1);
+          nextP.score += heal + 110;
+
+          triggerAnim('hero', 'flash-buff', `+${heal} HP · +1 EN`);
+          heroMsg = `${hero.activeAbility.name} restores +${heal} HP, cleanses & adds +1 EN.`;
+        } else {
+          const ignoreDef = eff === 'gravity_punch' ? 0.45 : 0;
+          const mult = eff === 'gravity_punch' ? 1.45 : 1.3;
+          const dmg = computeDuelDamage(
+            hero.atk * pAtkMult,
+            eDefEffective,
+            mult,
+            ignoreDef
+          );
+          if (eff === 'sovereign_light') {
+            nextP.hp = Math.min(
+              nextP.maxHp,
+              nextP.hp + Math.round(hero.atk * 0.4)
+            );
+            nextP.empowerTurns = 2;
+          }
+          const absorbed = Math.min(nextE.shield, dmg);
+          nextE.shield -= absorbed;
+          const hpLoss = Math.max(0, dmg - absorbed);
+          nextE.hp = Math.max(0, nextE.hp - hpLoss);
+          nextP.score += dmg + 120;
+
+          if (hpLoss > 0) duelSound.playHitImpact();
+          triggerAnim('hero', 'lunge-right', '+ATK');
+          triggerAnim('enemy', 'hit-shake', `-${hpLoss} HP`);
+          heroMsg = `${hero.activeAbility.name} hits ${enemy.name} for ${dmg} DMG.`;
+        }
       }
-    }
 
-    setPState({ ...nextP });
-    setEState({ ...nextE });
-    setHeroLastAction(heroMsg);
+      setHeroLastAction(heroMsg);
 
-    schedule(() => {
-      let enemyMsg = '';
       if (nextE.hp <= 0) {
-        enemyMsg = `${enemy.name} is defeated! Pleiadian strike wins the duel.`;
         setDuelStatusText('Pleiadian Victory');
+        setEnemyLastAction(`${enemy.name} is defeated!`);
         duelSound.playOutcome(true);
-      } else if (nextE.stunTurns > 0) {
+      }
+    };
+
+    const executeEnemyMove = () => {
+      if (nextE.hp <= 0) return;
+
+      let enemyMsg = '';
+      if (nextE.stunTurns > 0) {
         enemyMsg = `${enemy.name} is STUNNED and loses its turn!`;
         triggerAnim('enemy', 'hit-shake', 'STUNNED');
-        setDuelStatusText(`Round ${round} Complete`);
       } else {
         const eAtkMult =
           (nextE.empowerTurns > 0 ? 1.25 : 1) *
@@ -537,9 +561,32 @@ export default function DuelModal({
         if (nextP.hp <= 0) {
           setDuelStatusText('Orion Victory');
           duelSound.playOutcome(false);
-        } else {
-          setDuelStatusText(`Round ${round} Complete`);
         }
+      }
+
+      setEnemyLastAction(enemyMsg);
+    };
+
+    if (heroFirst) {
+      executeHeroMove();
+    } else {
+      executeEnemyMove();
+    }
+
+    setPState({ ...nextP });
+    setEState({ ...nextE });
+
+    schedule(() => {
+      if (nextP.hp > 0 && nextE.hp > 0) {
+        if (heroFirst) {
+          executeEnemyMove();
+        } else {
+          executeHeroMove();
+        }
+      }
+
+      if (nextP.hp > 0 && nextE.hp > 0) {
+        setDuelStatusText(`Round ${round} Complete`);
       }
 
       nextP = {
@@ -562,11 +609,9 @@ export default function DuelModal({
       setEState(nextE);
       setEnergy(nextEnergy);
       setRound((r) => r + 1);
-      setEnemyLastAction(enemyMsg);
       setIsAnimating(false);
     }, 480);
   };
-
   const pHpPct = Math.max(
     0,
     Math.min(100, Math.round((pState.hp / pState.maxHp) * 100))

@@ -218,10 +218,10 @@ export const ENEMIES: Combatant[] = [
     factionLabel: 'Orion Invader',
     unitClass: 'Bio-Mechanical Scout Drone',
     image: '/assets/enemies/orion-sentinel.webp.webp',
-    hp: 1180,
-    maxHp: 1180,
-    atk: 195,
-    def: 130,
+    hp: 1480,
+    maxHp: 1480,
+    atk: 225,
+    def: 165,
     energyCost: 2,
     activeAbility: {
       name: 'Aetheric Shroud',
@@ -237,6 +237,58 @@ export const ENEMIES: Combatant[] = [
     lore: 'Constructed from salvaged Acheron-system metals and infused with perverse bio-mimicry.',
     tags: ['ORIONITE FILES', 'VOID-GAZE'],
   },
+  {
+    id: 'matrix-enforcer',
+    name: 'Matrix Enforcer',
+    faction: 'orion',
+    factionLabel: 'Orion Invader',
+    unitClass: 'Heavy Cybernetic Infantry',
+    image: '/assets/enemies/matrix-enforcer.webp.webp',
+    hp: 1720,
+    maxHp: 1720,
+    atk: 245,
+    def: 215,
+    energyCost: 3,
+    activeAbility: {
+      name: 'Matrix Pulse',
+      description:
+        'Releases a powerful ion shockwave from its rifle that deals heavy area damage to the squad.',
+      effect: 'matrix_pulse',
+    },
+    passiveAbility: {
+      name: 'Reinforced Chassis',
+      description:
+        'Passively increases armor and structural integrity, reducing all incoming damage by 20%.',
+    },
+    tags: ['ORIONITE FILES', 'VOID-GAZE'],
+  },
+  {
+    id: 'cyber-inquisitor',
+    name: 'Orion Cyber-Inquisitor',
+    faction: 'orion',
+    factionLabel: 'Orion Invader',
+    unitClass: 'Technomancer / High Priest',
+    image: '/assets/enemies/cyber-inquisitor.webp.webp',
+    hp: 1620,
+    maxHp: 1620,
+    atk: 260,
+    def: 185,
+    energyCost: 4,
+    activeAbility: {
+      name: 'Aether Storm',
+      description:
+        'Calls down dark energy from the nebula to corrupt and damage all Pleiadian allies.',
+      effect: 'aether_storm',
+    },
+    passiveAbility: {
+      name: 'Void Sense',
+      description:
+        'Increases awareness, detects hidden units, and boosts critical hit chance by 15% against weakened foes.',
+    },
+    lore: 'Fusion of ancient flesh and dark code commanding energies that consume the nebula.',
+    tags: ['ORIONITE FILES', 'VOID-GAZE'],
+  },
+];
   {
     id: 'matrix-enforcer',
     name: 'Matrix Enforcer',
